@@ -13,10 +13,10 @@ describe('Bookmarks', () => {
   describe('when no bookmark is stored', () => {
     beforeEach(() => {
       cy.visit('/')
-      cy.get('[data-cy="catalogButton"]').click()
+      cy.get('[data-cy="myLayersButton"]').click()
     })
 
-    it('shows the panel collapsed in the catalog', () => {
+    it('shows the panel collapsed in my layers', () => {
       cy.get('[data-cy="bookmarkPanel"]')
         .find('button[aria-expanded]')
         .should('have.attr', 'aria-expanded', 'false')
@@ -44,7 +44,7 @@ describe('Bookmarks', () => {
           win.localStorage.setItem('bookmarks', JSON.stringify(bookmarks))
         },
       })
-      cy.get('[data-cy="catalogButton"]').click()
+      cy.get('[data-cy="myLayersButton"]').click()
     })
 
     it('restores the bookmark and navigates to its view', () => {
