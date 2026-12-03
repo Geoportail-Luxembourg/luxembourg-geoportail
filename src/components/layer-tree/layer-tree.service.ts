@@ -145,35 +145,6 @@ export class LayerTreeService {
 
     return apply(tree)
   }
-
-  buildFavouritesNode(
-    tree: LayerTreeNodeModel,
-    favouriteChildren: LayerTreeNodeModel[],
-    expanded: boolean
-  ): LayerTreeNodeModel {
-    const base =
-      tree.children?.[0]?.id === FAVOURITES_NODE_ID
-        ? { ...tree, children: tree.children.slice(1) }
-        : tree
-
-    if (favouriteChildren.length === 0) return base
-
-    return {
-      ...base,
-      children: [
-        {
-          id: FAVOURITES_NODE_ID,
-          name: 'Favourites',
-          depth: 1,
-          expanded,
-          checked: false,
-          favourite: false,
-          children: favouriteChildren,
-        },
-        ...(base.children ?? []),
-      ],
-    }
-  }
 }
 
 export const layerTreeService = new LayerTreeService()

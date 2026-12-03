@@ -38,24 +38,6 @@ describe('LayerTreeNode', () => {
     expect(wrapper.html()).toContain('treenodename_1')
   })
 
-  it('marks leaf rows inside the favourites box', () => {
-    const wrapper = mount(LayerTreeNode, {
-      props: {
-        node: layerTreeNodeMock,
-        inFavouritesBox: true,
-      },
-      global: {
-        plugins: [createTestingPinia()],
-      },
-    })
-
-    expect(
-      wrapper.find('[data-info="layerRow-treenodeid_1"]').attributes()[
-        'data-locate-favourites'
-      ]
-    ).toBeDefined()
-  })
-
   it('propagates the locate-excluded context to leaf rows', () => {
     const excludedNode = {
       ...layerTreeNodeMock,
