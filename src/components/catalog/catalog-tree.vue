@@ -23,7 +23,6 @@ import type { LayerTreeNodeModel } from '@/components/layer-tree/layer-tree.mode
 import {
   layerTreeService,
   EXCLUDED_PARENT_LAYER_IDS,
-  FAVOURITES_NODE_ID,
 } from '@/components/layer-tree/layer-tree.service'
 
 const mapStore = useMapStore()
@@ -42,7 +41,6 @@ const showDefaultCatalog = computed(
 const { layerTrees_3d } = storeToRefs(themeStore)
 const { layerToLocateInCatalog } = storeToRefs(appStore)
 const { themeName } = storeToRefs(themeStore)
-const { favouriteNodesExpanded } = storeToRefs(layerTreeStore)
 
 watchEffect(updateLayerTree)
 
@@ -68,37 +66,11 @@ function updateLayerTree() {
       newTree,
       layerTreeStore.expandedNodes
     )
-    const favouriteTree = layerTreeService.applyFavouriteNodes(
+    layerTree.value = layerTreeService.applyFavouriteNodes(
       expandedTree,
       layerTreeStore.favouriteLayerIds
     )
-    layerTree.value = layerTreeService.buildFavouritesNode(
-      favouriteTree,
-      buildFavouriteLayerNodes(),
-      favouriteNodesExpanded.value
-    )
   }
-}
-
-function buildFavouriteLayerNodes(): LayerTreeNodeModel[] {
-  return layerTreeStore.favouriteLayerIds
-    .map(id => themes.findById(id))
-    .filter((themeNode): themeNode is ThemeNodeModel => !!themeNode)
-    .map(themeNode => {
-      const child = themesToLayerTree(themeNode)
-      return {
-        ...child,
-        depth: 2,
-        favourite: true,
-        checked: !!mapStore.layers.find(l => l.id === child.id),
-      }
-    })
-}
-
-function stripFavouritesNode(tree: LayerTreeNodeModel): LayerTreeNodeModel {
-  return tree.children?.[0]?.id === FAVOURITES_NODE_ID
-    ? { ...tree, children: tree.children.slice(1) }
-    : tree
 }
 
 watchEffect(() => {
@@ -127,7 +99,7 @@ watch(layerToLocateInCatalog, id => {
 
   const tryExpand = (allowExcludedFallback = false) => {
     if (layerTree.value) {
-      const catalogTree = stripFavouritesNode(layerTree.value)
+      const catalogTree = layerTree.value
       const layerPresence = getLayerPresence(catalogTree)
       if (!layerPresence.hasAny) return false
       if (!allowExcludedFallback && !layerPresence.hasAllowed) return false
@@ -144,12 +116,7 @@ watch(layerToLocateInCatalog, id => {
           const elsArray = els ? Array.from(els) : []
           const el =
             // Prefer an occurrence that is NOT in a locate-excluded context
-            // and NOT the copy inside the favourites box
-            elsArray.find(
-              el =>
-                !el.hasAttribute('data-locate-excluded') &&
-                !el.hasAttribute('data-locate-favourites')
-            ) ??
+            elsArray.find(el => !el.hasAttribute('data-locate-excluded')) ??
             // Fallback only when explicitly allowed
             (allowExcludedFallback ? elsArray[0] : undefined)
           if (!el) return
@@ -195,7 +162,7 @@ watch(layerToLocateInCatalog, id => {
   if (tryExpand()) return
 
   const currentLayerPresence = layerTree.value
-    ? getLayerPresence(stripFavouritesNode(layerTree.value))
+    ? getLayerPresence(layerTree.value)
     : undefined
 
   const themeNames = themes.findThemeNamesByLayerId(id)
@@ -221,11 +188,6 @@ watch(layerToLocateInCatalog, id => {
 })
 
 function toggleParent(node: LayerTreeNodeModel, is3d: boolean) {
-  if (node.id === FAVOURITES_NODE_ID) {
-    layerTreeStore.setFavouriteNodesExpanded(!favouriteNodesExpanded.value)
-    return
-  }
-
   const tree = is3d ? layerTree3d.value : layerTree.value
   if (!tree) return
 
@@ -245,7 +207,7 @@ function toggleLayer(node: LayerTreeNodeModel, is3d: boolean) {
   const inCurrentTheme = tree
     ? layerTreeService.getLayerPresence(
         +node.id,
-        stripFavouritesNode(tree),
+        tree,
         EXCLUDED_PARENT_LAYER_IDS
       ).hasAny
     : false
