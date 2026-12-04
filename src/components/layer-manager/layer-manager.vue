@@ -20,6 +20,8 @@ import { useSliderComparatorStore } from '@/stores/slider-comparator.store'
 
 import LayerItemBackground from './layer-item/layer-item-background.vue'
 import LayerItem from './layer-item/layer-item.vue'
+import BookmarkPanel from './bookmark-panel.vue'
+import FavouriteLayersPanel from './favourite-layers-panel.vue'
 
 const { t } = useTranslation()
 
@@ -100,6 +102,9 @@ function toggleLayerComparator() {
 
 <template>
   <div>
+    <bookmark-panel></bookmark-panel>
+    <favourite-layers-panel></favourite-layers-panel>
+
     <div v-if="isOffLine && layers.length === 0" class="text-black">
       {{ t('No layer selected', { ns: 'app' }) }}
     </div>

@@ -5,10 +5,7 @@ import { useTranslation } from 'i18next-vue'
 import { useMetadataStore } from '@/stores/metadata.store'
 import { Layer } from '@/stores/map.store.model'
 import ExpandablePanel from '@/components/common/expandable-panel.vue'
-import {
-  EXCLUDED_PARENT_LAYER_IDS,
-  FAVOURITES_NODE_ID,
-} from './layer-tree.service'
+import { EXCLUDED_PARENT_LAYER_IDS } from './layer-tree.service'
 
 import type { LayerTreeNodeModel } from './layer-tree.model'
 
@@ -16,9 +13,8 @@ const props = withDefaults(
   defineProps<{
     node: LayerTreeNodeModel
     locateExcluded?: boolean
-    inFavouritesBox?: boolean
   }>(),
-  { locateExcluded: false, inFavouritesBox: false }
+  { locateExcluded: false }
 )
 const emit = defineEmits<{
   (e: 'toggleLayer', node: LayerTreeNodeModel): void
@@ -37,9 +33,6 @@ const label = computed(() =>
 const locateExcludedContext = computed(
   () =>
     props.locateExcluded || EXCLUDED_PARENT_LAYER_IDS.includes(+props.node.id)
-)
-const inFavouritesBoxContext = computed(
-  () => props.inFavouritesBox || props.node.id === FAVOURITES_NODE_ID
 )
 
 function toggleLayer(node: LayerTreeNodeModel) {
@@ -101,7 +94,6 @@ function toggleFavourite(node: LayerTreeNodeModel) {
         :key="child.id"
         :node="child"
         :locate-excluded="locateExcludedContext"
-        :in-favourites-box="inFavouritesBoxContext"
         @toggle-parent="toggleParent($event)"
         @toggle-layer="toggleLayer($event)"
         @toggle-favourite="toggleFavourite($event)"
@@ -113,7 +105,6 @@ function toggleFavourite(node: LayerTreeNodeModel) {
     class="flex text-tertiary pr-2"
     :data-info="`layerRow-${node.id}`"
     :data-locate-excluded="locateExcludedContext || undefined"
-    :data-locate-favourites="inFavouritesBoxContext || undefined"
   >
     <button
       :data-cy="`layerMetadata-${node.id}`"
