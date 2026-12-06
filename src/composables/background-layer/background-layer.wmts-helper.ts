@@ -18,7 +18,8 @@ export function createBgWmtsLayer(layer: Layer): TileLayer<WMTS> {
   const imageExt = getImageExtension_(layer.imageType)
   const { name, imageType, id } = layer
   const isIpv6 = location.search.includes('ipv6=true')
-  const domain = isIpv6 ? 'app.geoportail.lu' : 'geoportail.lu'
+  // quickfix remove ipv6 domain for now
+  const domain = isIpv6 ? 'geoportail.lu' : 'geoportail.lu'
 
   // TODO: refactor isHiDpi for entire app
   // isHiDpi_ = $window.matchMedia(
