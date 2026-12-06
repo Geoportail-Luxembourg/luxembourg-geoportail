@@ -22,8 +22,9 @@ export function getLayerHasRetina(layer: Layer) {
 
 export function getLayerWmtsUrl(layer: Layer, requestScheme = 'https') {
   const imageExt = layer.imageType.split('/')[1]
+  // quickfix remove ipv6 domain for now
   const domain = storageHelper.getValue(SP_KEY_IPV6, stringToBoolean)
-    ? 'app.geoportail.lu'
+    ? 'geoportail.lu'
     : 'geoportail.lu'
 
   // Use proxy for localhost development to bypass CORS
