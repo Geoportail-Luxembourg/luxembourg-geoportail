@@ -5,6 +5,7 @@ import {
   ShallowRef,
   shallowRef,
   useTemplateRef,
+  ref,
 } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
@@ -17,6 +18,7 @@ import useSortable from '@/composables/sortable'
 import { BLANK_BACKGROUNDLAYER } from '@/composables/background-layer/background-layer.model'
 import useMvtStyles from '@/composables/mvt-styles/mvt-styles.composable'
 import { useSliderComparatorStore } from '@/stores/slider-comparator.store'
+import ExpandablePanel from '@/components/common/expandable-panel.vue'
 
 import LayerItemBackground from './layer-item/layer-item-background.vue'
 import LayerItem from './layer-item/layer-item.vue'
@@ -47,6 +49,7 @@ const bgLayerIsEditable = computed(() =>
 const showAddLayerButton = computed(() => !isOffLine.value)
 
 const emit = defineEmits(['displayCatalog'])
+const expanded = ref(true)
 
 onMounted(() => {
   useSortable(<HTMLElement>sortableLayers.value, { onSort: sortMethod })
@@ -104,113 +107,119 @@ function toggleLayerComparator() {
   <div>
     <bookmark-panel></bookmark-panel>
     <favourite-layers-panel></favourite-layers-panel>
-
-    <div v-if="isOffLine && layers.length === 0" class="text-black">
-      {{ t('No layer selected', { ns: 'app' }) }}
-    </div>
-    <ul
-      ref="sortableLayers3d"
-      class="mb-4 sortable-layers-3d"
-      v-if="layers3d.length > 0"
-    >
-      <li
-        v-for="(layer, index) in layers3d"
-        :key="layer.id"
-        :id="layer.id as string"
-        data-cy="myLayer"
-      >
-        <layer-item
-          :is3d="true"
-          :dragHandleClassName="dragHandleClassName"
-          :layer="layer"
-          :isOpen="isLayerOpenId === layer.id"
-          :isLayerComparatorOpen="sliderActive"
-          :displayLayerComparatorOpen="index === 0"
-          @clickRemove="removeLayer"
-          @clickToggle="toggleAccordionItem"
-          @clickToggleLayerComparator="toggleLayerComparator"
-          @clickInfo="setMetadataLayer(layer)"
-          @changeOpacity="changeOpacityLayer"
-          @changeTime="
-            (dateStart, dateEnd) => changeTime(layer, dateStart, dateEnd)
-          "
-          @localiseInCatalog="l => appStore.locateLayerInCatalog(l.id)"
+    <div class="mb-2" data-cy="layersPanel">
+      <expandable-panel
+        :title="t('Mes couches', { ns: 'app' })"
+        :expanded="expanded"
+        @toggle-panel="expanded = !expanded"
+      />
+      <div v-if="expanded">
+        <div v-if="isOffLine && layers.length === 0" class="text-black">
+          {{ t('No layer selected', { ns: 'app' }) }}
+        </div>
+        <ul
+          ref="sortableLayers3d"
+          class="mb-4 sortable-layers-3d"
+          v-if="layers3d.length > 0"
         >
-        </layer-item>
-      </li>
-    </ul>
+          <li
+            v-for="(layer, index) in layers3d"
+            :key="layer.id"
+            :id="layer.id as string"
+            data-cy="myLayer"
+          >
+            <layer-item
+              :is3d="true"
+              :dragHandleClassName="dragHandleClassName"
+              :layer="layer"
+              :isOpen="isLayerOpenId === layer.id"
+              :isLayerComparatorOpen="sliderActive"
+              :displayLayerComparatorOpen="index === 0"
+              @clickRemove="removeLayer"
+              @clickToggle="toggleAccordionItem"
+              @clickToggleLayerComparator="toggleLayerComparator"
+              @clickInfo="setMetadataLayer(layer)"
+              @changeOpacity="changeOpacityLayer"
+              @changeTime="
+                (dateStart, dateEnd) => changeTime(layer, dateStart, dateEnd)
+              "
+              @localiseInCatalog="l => appStore.locateLayerInCatalog(l.id)"
+            >
+            </layer-item>
+          </li>
+        </ul>
 
-    <ul ref="sortableLayers" class="sortable-layers">
-      <li
-        v-for="(layer, index) in layers"
-        :key="layer.id"
-        :id="layer.id as string"
-        data-cy="myLayer"
+        <ul ref="sortableLayers" class="sortable-layers">
+          <li
+            v-for="(layer, index) in layers"
+            :key="layer.id"
+            :id="layer.id as string"
+            data-cy="myLayer"
+          >
+            <layer-item
+              :is3d="false"
+              :dragHandleClassName="dragHandleClassName"
+              :layer="layer"
+              :isOpen="isLayerOpenId === layer.id"
+              :isLayerComparatorOpen="sliderActive"
+              :displayLayerComparatorOpen="index === 0"
+              @clickRemove="removeLayer"
+              @clickToggle="toggleAccordionItem"
+              @clickToggleLayerComparator="toggleLayerComparator"
+              @clickInfo="setMetadataLayer(layer)"
+              @changeOpacity="changeOpacityLayer"
+              @changeTime="
+                (dateStart, dateEnd) => changeTime(layer, dateStart, dateEnd)
+              "
+              @localiseInCatalog="l => appStore.locateLayerInCatalog(l.id)"
+            >
+            </layer-item>
+          </li>
+        </ul>
+
+        <div class="flex flex-row justify-end space-x-1 my-2">
+          <button
+            v-if="layers.length > 0"
+            data-cy="clearLayers"
+            class="group flex gap-1 items-center text-white opacity-75 hover:opacity-100"
+            @click="clearLayers"
+          >
+            <span
+              aria-hidden="true"
+              class="text-[.7rem] hidden group-hover:block after:font-icons lux-close-cross"
+            ></span>
+            <span>{{ t('Clear all layers', { ns: 'app' }) }}</span>
+          </button>
+        </div>
+      </div>
+      <layer-item-background
+        :layer="bgLayer || BLANK_BACKGROUNDLAYER"
+        :showEditButton="bgLayerIsEditable"
+        @clickInfo="() => bgLayer && setMetadataLayer(bgLayer)"
+        @clickEdit="openEditionLayer"
       >
-        <layer-item
-          :is3d="false"
-          :dragHandleClassName="dragHandleClassName"
-          :layer="layer"
-          :isOpen="isLayerOpenId === layer.id"
-          :isLayerComparatorOpen="sliderActive"
-          :displayLayerComparatorOpen="index === 0"
-          @clickRemove="removeLayer"
-          @clickToggle="toggleAccordionItem"
-          @clickToggleLayerComparator="toggleLayerComparator"
-          @clickInfo="setMetadataLayer(layer)"
-          @changeOpacity="changeOpacityLayer"
-          @changeTime="
-            (dateStart, dateEnd) => changeTime(layer, dateStart, dateEnd)
-          "
-          @localiseInCatalog="l => appStore.locateLayerInCatalog(l.id)"
+      </layer-item-background>
+
+      <div
+        v-if="showAddLayerButton"
+        class="flex flex-row justify-center space-x-1 my-2"
+      >
+        <button
+          data-cy="addLayer"
+          class="bg-white text-primary hover:bg-primary hover:text-white border border-slate-300 py-1.5 px-2.5"
+          @click="emit('displayCatalog')"
         >
-        </layer-item>
-      </li>
-    </ul>
-
-    <div class="flex flex-row justify-end space-x-1 my-2">
-      <button
-        v-if="layers.length > 0"
-        data-cy="clearLayers"
-        class="group flex gap-1 items-center text-white opacity-75 hover:opacity-100"
-        @click="clearLayers"
-      >
-        <span
-          aria-hidden="true"
-          class="text-[.7rem] hidden group-hover:block after:font-icons lux-close-cross"
-        ></span>
-        <span>{{ t('Clear all layers', { ns: 'app' }) }}</span>
-      </button>
+          {{ t('+ Add layers', { ns: 'app' }) }}
+        </button>
+        <button
+          data-cy="addRemoteLayer"
+          class="bg-white text-primary hover:bg-primary hover:text-white border border-slate-300 py-1.5 px-2.5"
+          @click="setRemoteLayersOpen(true)"
+        >
+          {{ t('+ Add external Wms', { ns: 'app' }) }}
+        </button>
+      </div>
     </div>
-
-    <layer-item-background
-      :layer="bgLayer || BLANK_BACKGROUNDLAYER"
-      :showEditButton="bgLayerIsEditable"
-      @clickInfo="() => bgLayer && setMetadataLayer(bgLayer)"
-      @clickEdit="openEditionLayer"
-    >
-    </layer-item-background>
-
-    <div
-      v-if="showAddLayerButton"
-      class="flex flex-row justify-center space-x-1 my-2"
-    >
-      <button
-        data-cy="addLayer"
-        class="bg-white text-primary hover:bg-primary hover:text-white border border-slate-300 py-1.5 px-2.5"
-        @click="emit('displayCatalog')"
-      >
-        {{ t('+ Add layers', { ns: 'app' }) }}
-      </button>
-      <button
-        data-cy="addRemoteLayer"
-        class="bg-white text-primary hover:bg-primary hover:text-white border border-slate-300 py-1.5 px-2.5"
-        @click="setRemoteLayersOpen(true)"
-      >
-        {{ t('+ Add external Wms', { ns: 'app' }) }}
-      </button>
-    </div>
-
     <!-- Preload webfont -->
     <div class="lux-preload">
       <i class="fa-solid fa-trash-can"></i>
