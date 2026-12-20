@@ -10,6 +10,7 @@ import { formatDate } from '@/services/common/formatting.utils'
 import { isThemeAvailable, translateAndjoin } from './template-utilities'
 import InfoFeatureLayout from '../info-feature-layout.vue'
 import InfoFeatureMeasurementModale from '../info-feature-measurement-modale.vue'
+import ModalDialog from '@/components/common/modal-dialog.vue'
 
 const props = defineProps<{
   layers: FeatureInfoJSON
@@ -21,6 +22,9 @@ defineEmits<{ (e: 'export', payload: unknown): void }>()
 const DOWNLOAD_MEASUREMENT_URL = import.meta.env.VITE_DOWNLOAD_MEASUREMENT_URL
 const THUMBNAIL_MEASUREMENT_URL = import.meta.env.VITE_THUMBNAIL_MEASUREMENT_URL
 const { t } = useTranslation('tooltips')
+const dwgDownloadWarning = computed(() =>
+  t("Avertissement téléchargement d'un fichier de mensuration officielle (DWG)")
+)
 
 function getDocumentFormats(document: FeatureMeasurement): string[] {
   const raw = document.available_formats as unknown
@@ -39,6 +43,30 @@ function getDocumentDownloadUrl(document: FeatureMeasurement): string {
   if (!primaryFormat) return base
   return `${base}&format=${encodeURIComponent(primaryFormat)}`
 }
+
+const pendingDwgDownloadUrl = ref<string>()
+const dwgWarningAcknowledged = ref(false)
+
+function confirmDwgDownload(event: MouseEvent, document: FeatureMeasurement) {
+  if (String(document.measurementType).toUpperCase() !== 'DWG') return
+
+  event.preventDefault()
+  dwgWarningAcknowledged.value = false
+  pendingDwgDownloadUrl.value = getDocumentDownloadUrl(document)
+}
+
+function cancelDwgDownload() {
+  pendingDwgDownloadUrl.value = undefined
+  dwgWarningAcknowledged.value = false
+}
+
+function downloadDwg() {
+  if (pendingDwgDownloadUrl.value && dwgWarningAcknowledged.value) {
+    window.open(pendingDwgDownloadUrl.value, '_blank', 'noopener,noreferrer')
+  }
+  cancelDwgDownload()
+}
+
 const selectedMeasurement: Ref<FeatureMeasurement | undefined> = ref()
 const viewMode = ref<'links' | 'thumbnails'>('links')
 
@@ -236,6 +264,38 @@ h2 {
 }
 </style>
 <template>
+  <ModalDialog
+    v-if="pendingDwgDownloadUrl"
+    :title="t('Confirmation de téléchargement DWG')"
+    role="alertdialog"
+    @close="cancelDwgDownload"
+  >
+    <template #content>
+      <p v-dompurify-html="dwgDownloadWarning"></p>
+      <label class="mt-4 flex items-center gap-2">
+        <input v-model="dwgWarningAcknowledged" type="checkbox" />
+        <span>{{
+          t('Je reconnais avoir pris connaissance de cet avertissement.')
+        }}</span>
+      </label>
+    </template>
+    <template #footer>
+      <div class="flex flex-row justify-end gap-2">
+        <button class="lux-btn" data-dismiss="modal" @click="cancelDwgDownload">
+          {{ t('Annuler') }}
+        </button>
+        <button
+          class="lux-btn disabled:cursor-not-allowed disabled:opacity-50"
+          data-dismiss="modal"
+          :disabled="!dwgWarningAcknowledged"
+          @click="downloadDwg"
+        >
+          {{ t('Télécharger') }}
+        </button>
+      </div>
+    </template>
+  </ModalDialog>
+
   <InfoFeatureMeasurementModale
     v-if="selectedMeasurement"
     :measurement="selectedMeasurement"
@@ -496,6 +556,7 @@ h2 {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   :href="getDocumentDownloadUrl(document)"
+                                  @click="confirmDwgDownload($event, document)"
                                   :aria-label="
                                     t('Télécharger le mesurage du') +
                                     ' ' +
@@ -737,6 +798,9 @@ h2 {
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       :href="getDocumentDownloadUrl(document)"
+                                      @click="
+                                        confirmDwgDownload($event, document)
+                                      "
                                       :aria-label="
                                         t('Télécharger le mesurage du') +
                                         ' ' +

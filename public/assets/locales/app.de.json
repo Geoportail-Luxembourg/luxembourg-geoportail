@@ -1,4 +1,7 @@
 {
+  "Je reconnais avoir pris connaissance de cet avertissement.": "Ich bestätige, dass ich diesen Hinweis zur Kenntnis genommen habe.",
+  "Confirmation de téléchargement DWG": "Herunterladen einer Datei der amtlichen Vermessung (DWG)",
+  "Avertissement téléchargement d'un fichier de mensuration officielle (DWG)": "Die bereitgestellten Vektordaten stammen aus einer Akte der amtlichen Vermessung.<br>Bei ihrer Verwendung sowie bei der Auslegung der Grenzen und Flächen von Grundstücken sind die Bestimmungen von Artikel 9 des geänderten Gesetzes vom 25. Juli 2002 über die Schaffung und Regelung der Berufe des Geometers und des amtlichen Geometers einzuhalten.<br>Das Herunterladen dieser Daten entbindet nicht von der Verpflichtung, für Tätigkeiten, die in den ausschließlichen Zuständigkeitsbereich eines amtlichen Geometers fallen, einen solchen hinzuzuziehen.<br>Weitere Informationen zur amtlichen Vermessung<br>",
   "Favourites": "Meine gespeicherten Layer",
   "Ajouter la mymaps dans mes couches actives": "Mymaps zu meinen aktiven Layern hinzufügen",
   "Retirer la mymaps de mes couches actives": "Mymaps aus meinen aktiven Layern entfernen",

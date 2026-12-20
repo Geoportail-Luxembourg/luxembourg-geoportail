@@ -1,4 +1,7 @@
 {
+  "Je reconnais avoir pris connaissance de cet avertissement.": "Je reconnais avoir pris connaissance de cet avertissement.",
+  "Confirmation de téléchargement DWG": "Téléchargement d'un fichier de mensuration officielle (DWG)",
+  "Avertissement téléchargement d'un fichier de mensuration officielle (DWG)": "Les données vectorielles mises à disposition sont issues d'un dossier de mensuration officielle.<br>Leur utilisation et l'interprétation des limites et des superficies des biens fonciers doivent respecter les dispositions de l'article 9 de la loi modifiée du 25 juillet 2002 portant création et réglementation des professions de géomètre et de géomètre officiel.<br>Le téléchargement de ces données ne dispense pas de recourir à un géomètre officiel pour les opérations relevant de sa compétence exclusive.<br>En savoir plus sur la mensuration officielle<br>",
   "Favourites": "Mes couches enregistrées",
   "Ajouter la mymaps dans mes couches actives": "Ajouter la mymaps dans mes couches actives",
   "Retirer la mymaps de mes couches actives": "Retirer la mymaps de mes couches actives",
